@@ -1,0 +1,108 @@
+{
+  "title": "India Death Counts — State Detail",
+  "schemaVersion": 38,
+  "templating": {
+    "list": [
+      {
+        "name": "state",
+        "type": "query",
+        "query": "SELECT DISTINCT state FROM death_counts ORDER BY state",
+        "multi": false
+      },
+      {
+        "name": "district",
+        "type": "query",
+        "query": "SELECT DISTINCT district FROM death_counts WHERE state = '$state' ORDER BY district",
+        "multi": true,
+        "includeAll": true
+      },
+      {
+        "name": "gender",
+        "type": "query",
+        "query": "SELECT DISTINCT gender FROM death_counts ORDER BY gender",
+        "includeAll": true
+      },
+      {
+        "name": "region",
+        "type": "query",
+        "query": "SELECT DISTINCT region FROM death_counts ORDER BY region",
+        "includeAll": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Deaths by District",
+      "type": "geomap",
+      "datasource": "PostgreSQL",
+      "options": {
+        "layers": [
+          {
+            "type": "geojson",
+            "name": "Districts",
+            "location": { "mode": "lookup" },
+            "lookup": {
+              "field": "district",
+              "key": "district"
+            },
+            "geojsonUrl": "/geojson/india-districts.geojson",
+            "style": {
+              "color": { "field": "total", "mode": "thresholds" },
+              "opacity": 0.8
+            }
+          }
+        ]
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT district, SUM(value) as total FROM death_counts WHERE state = '$state' AND year BETWEEN $__year AND $__year AND gender = 'Person' AND region = 'Total' GROUP BY district ORDER BY total DESC",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Deaths Over Time",
+      "type": "timeseries",
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT year, SUM(value) FROM death_counts WHERE state = '$state' AND gender IN ($gender) AND region IN ($region) GROUP BY year ORDER BY year",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Rural vs Urban",
+      "type": "piechart",
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT region, SUM(value) FROM death_counts WHERE state = '$state' AND year BETWEEN $__year AND $__year AND gender = 'Person' GROUP BY region",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Gender Breakdown",
+      "type": "barchart",
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT gender, SUM(value) FROM death_counts WHERE state = '$state' AND year BETWEEN $__year AND $__year AND region = 'Total' GROUP BY gender",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "__inputs": [
+    {
+      "name": "DS_POSTGRESQL",
+      "type": "datasource",
+      "label": "PostgreSQL"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "India Death Counts — State Overview",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "title": "Deaths by State",
+      "type": "geomap",
+      "datasource": "PostgreSQL",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": { "steps": [ { "value": -Infinity, "color": "blue" } ] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mapCenter": { "lat": 20.5937, "lng": 78.9629 },
+        "mapZoom": 4,
+        "layers": [
+          {
+            "type": "geojson",
+            "name": "India States",
+            "location": { "mode": "lookup" },
+            "lookup": {
+              "field": "state",
+              "key": "st_nm"
+            },
+            "geojsonUrl": "/geojson/india-states.geojson",
+            "style": {
+              "color": { "field": "total", "mode": "thresholds" },
+              "opacity": 0.8
+            }
+          }
+        ],
+        "tooltip": { "mode": "details" }
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT state, SUM(value) as total FROM death_counts WHERE year BETWEEN $__unixEpochFrom() AND $__unixEpochTo() AND gender = 'Person' AND region = 'Total' GROUP BY state ORDER BY total DESC",
+          "format": "table",
+          "dsType": "postgresql"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Death Trend Over Years",
+      "type": "timeseries",
+      "datasource": "PostgreSQL",
+      "targets": [
+        {
+          "rawSql": "SELECT year, SUM(value) FROM death_counts WHERE state IN ($state) AND gender = 'Person' AND region = 'Total' GROUP BY year ORDER BY year",
+          "format": "time_series",
+          "dsType": "postgresql"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "state",
+        "type": "query",
+        "query": "SELECT DISTINCT state FROM death_counts ORDER BY state",
+        "multi": true,
+        "includeAll": true
+      },
+      {
+        "name": "gender",
+        "type": "query",
+        "query": "SELECT DISTINCT gender FROM death_counts ORDER BY gender",
+        "includeAll": true
+      },
+      {
+        "name": "region",
+        "type": "query",
+        "query": "SELECT DISTINCT region FROM death_counts ORDER BY region",
+        "includeAll": true
+      }
+    ]
+  },
+  "__inputs": [
+    {
+      "name": "DS_POSTGRESQL",
+      "type": "datasource",
+      "label": "PostgreSQL"
+    }
+  ]
+}
