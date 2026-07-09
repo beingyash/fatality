@@ -1,0 +1,14 @@
+datasets:
+  - id: crs_deaths
+    api_index: ""  # placeholder — fill after discovering UUID
+    name: "CRS Registered Deaths (State + District)"
+    description: "Year-, state-, district-, region-, and gender-wise deaths from CRS"
+    field_mapping:
+      year: year
+      state: state
+      district: district_as_per_source
+      region: region
+      gender: gender
+      value: value
+    date_source: year_only
+    unit: "value in absolute number"
