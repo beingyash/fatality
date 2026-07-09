@@ -2,6 +2,7 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: fatality-db
+    restart: unless-stopped
     environment:
       POSTGRES_DB: fatality
       POSTGRES_USER: fatality
@@ -31,6 +32,7 @@ services:
   grafana:
     image: grafana/grafana:10.4.2
     container_name: fatality-grafana
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
@@ -38,6 +40,7 @@ services:
       GF_AUTH_ANONYMOUS_ORG_NAME: "Main Org."
       GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
     volumes:
+      - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
       - ./geojson:/geojson
     depends_on:
@@ -45,3 +48,4 @@ services:
 
 volumes:
   pgdata:
+  grafana-data:
