@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    database: fatality
+    user: fatality
+    secureJsonData:
+      password: fatality
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1500
+      timescaledb: false
